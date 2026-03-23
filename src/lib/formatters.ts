@@ -1,16 +1,9 @@
-import type { StoreName } from './types'
-
 export function formatPrice(price: number): string {
   return '₪' + price.toLocaleString('he-IL', { maximumFractionDigits: 0 })
 }
 
-export function formatStoreName(store: StoreName): string {
-  const names: Record<StoreName, string> = {
-    zap: 'Zap',
-    ksp: 'KSP',
-    bug: 'Bug',
-  }
-  return names[store]
+export function formatStoreName(store: string): string {
+  return store
 }
 
 export function formatRelativeTime(iso: string): string {

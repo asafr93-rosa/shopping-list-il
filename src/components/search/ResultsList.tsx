@@ -1,11 +1,10 @@
-import type { SearchResult, StoreName } from '../../lib/types'
-import { formatStoreName } from '../../lib/formatters'
+import type { SearchResult } from '../../lib/types'
 import ResultCard from './ResultCard'
 
 interface Props {
   results: SearchResult[]
   query: string
-  storeErrors: StoreName[]
+  storeErrors: string[]
 }
 
 export default function ResultsList({ results, query, storeErrors }: Props) {
@@ -36,14 +35,14 @@ export default function ResultsList({ results, query, storeErrors }: Props) {
           results from{' '}
           {stores.map((s, i) => (
             <span key={s}>
-              <span style={{ color: '#E6EDF3' }}>{formatStoreName(s)}</span>
+              <span style={{ color: '#E6EDF3' }}>{s}</span>
               {i < stores.length - 1 ? ', ' : ''}
             </span>
           ))}
         </p>
         {storeErrors.length > 0 && (
           <span className="text-xs rounded-lg px-2 py-1" style={{ background: 'rgba(248, 81, 73, 0.1)', color: '#F85149' }}>
-            {storeErrors.map(formatStoreName).join(', ')} unavailable
+            {storeErrors.join(', ')} unavailable
           </span>
         )}
       </div>

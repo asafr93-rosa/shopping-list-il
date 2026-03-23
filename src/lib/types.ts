@@ -1,4 +1,4 @@
-export type StoreName = 'zap' | 'ksp' | 'bug'
+export type StoreName = string
 
 export interface SearchResult {
   id: string
@@ -22,5 +22,5 @@ export interface SearchResponse {
   results: SearchResult[]
   query: string
   fetchedAt: string
-  storeErrors: StoreName[]
+  storeErrors: string[]
 }

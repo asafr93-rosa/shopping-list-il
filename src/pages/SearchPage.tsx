@@ -11,21 +11,30 @@ export default function SearchPage() {
   const [state, setState] = useState<PageState>('landing')
   const [query, setQuery] = useState('')
   const [response, setResponse] = useState<SearchResponse | null>(null)
+  const [errorMessage, setErrorMessage] = useState('')
 
   async function handleSearch(q: string) {
     setQuery(q)
     setState('loading')
     setResponse(null)
+    setErrorMessage('')
 
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data: SearchResponse = await res.json()
+      const data = await res.json() as SearchResponse & { error?: string }
+      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`)
       setResponse(data)
       setState('results')
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unknown error'
+      setErrorMessage(msg)
       setState('error')
-      toast.error('Could not fetch prices. Try again.')
+      // If it's an API key problem, show the full message
+      if (msg.includes('SERPAPI_KEY')) {
+        toast.error(msg, { duration: 8000 })
+      } else {
+        toast.error('Could not fetch prices. Try again.')
+      }
     }
   }
 
@@ -59,24 +68,21 @@ export default function SearchPage() {
         </div>
 
         {/* Search bar */}
-        <div className="w-full" style={{ maxWidth: 480, animationDelay: '100ms' }}>
+        <div className="w-full" style={{ maxWidth: 480 }}>
           <div className="animate-fade-in-up" style={{ animationDelay: '100ms' }}>
             <SearchBar onSearch={handleSearch} loading={false} />
           </div>
         </div>
 
-        {/* Store chips */}
+        {/* Powered by badge */}
         <div className="flex items-center gap-2 mt-6 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-          <span className="text-xs font-medium" style={{ color: '#8B949E' }}>Searches across</span>
-          {['Zap', 'KSP', 'Bug'].map((s) => (
-            <span
-              key={s}
-              className="text-xs font-semibold rounded-lg px-2.5 py-1"
-              style={{ background: '#161B22', color: '#E6EDF3', border: '1px solid #30363D' }}
-            >
-              {s}
-            </span>
-          ))}
+          <span className="text-xs font-medium" style={{ color: '#8B949E' }}>Powered by</span>
+          <span
+            className="text-xs font-semibold rounded-lg px-2.5 py-1"
+            style={{ background: '#161B22', color: '#E6EDF3', border: '1px solid #30363D' }}
+          >
+            Google Shopping
+          </span>
         </div>
       </div>
     )
@@ -131,9 +137,21 @@ export default function SearchPage() {
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </div>
-            <div className="text-center">
-              <p className="font-semibold mb-1" style={{ color: '#E6EDF3' }}>Search failed</p>
-              <p className="text-sm" style={{ color: '#8B949E' }}>Could not fetch results. Check your connection.</p>
+            <div className="text-center px-4">
+              <p className="font-semibold mb-2" style={{ color: '#E6EDF3' }}>Search failed</p>
+              {errorMessage.includes('SERPAPI_KEY') ? (
+                <div
+                  className="text-xs rounded-xl text-left"
+                  style={{ background: '#161B22', border: '1px solid #30363D', padding: '12px', color: '#8B949E', maxWidth: 320 }}
+                >
+                  <p className="font-semibold mb-1" style={{ color: '#E6EDF3' }}>API key not configured</p>
+                  <p>Add your SerpAPI key to <code style={{ color: '#00D4AA' }}>.env</code>:</p>
+                  <p className="mt-1" style={{ color: '#00D4AA', fontFamily: 'monospace' }}>SERPAPI_KEY=your_key</p>
+                  <p className="mt-1">Get a free key at <span style={{ color: '#60A5FA' }}>serpapi.com</span></p>
+                </div>
+              ) : (
+                <p className="text-sm" style={{ color: '#8B949E' }}>Could not fetch results. Check your connection.</p>
+              )}
             </div>
             <button
               onClick={() => handleSearch(query)}
